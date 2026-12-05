@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shifo Med — Zamonaviy Kasalxona va Tibbiyot Markazi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            900: '#134e4a',
+                        },
+                        medical: {
+                            blue: '#0284c7',
+                            dark: '#0f172a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Maxsus animatsiyalar va effektlar */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.7s ease-out forwards;
+        }
+
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Karta hover effekti */
+        .disease-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .disease-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(13, 148, 136, 0.15), 0 8px 10px -6px rgba(13, 148, 136, 0.1);
+        }
+
+        /* Tanlangan karta holati */
+        .disease-card.selected {
+            border-color: #0d9488;
+            background-color: #f0fdfa;
+            box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.25);
+        }
+
+        /* Scrollbar bezagi */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0d9488;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-primary-500 selection:text-white">
+
+    <!-- Navigatsiya (Header) -->
+    <header class="fixed w-full top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group">
+                    <div class="w-11 h-11 bg-gradient-to-br from-primary-500 to-medical-blue rounded-xl flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+                        <i class="fa-solid fa-heart-pulse text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold bg-gradient-to-r from-primary-700 to-medical-blue bg-clip-text text-transparent">SHIFO MED</span>
+                        <p class="text-[11px] text-slate-500 font-medium -mt-1">Zamonaviy Klinika</p>
+                    </div>
+                </a>
+
+                <!-- Desktop Menyu -->
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#bosh-sahifa" class="text-slate-600 hover:text-primary-600 font-medium transition-colors relative after:content-[''] after:absolute after:w-0 after:h-0.5 after:bg-primary-600 after:left-0 after:-bottom-1 hover:after:w-full after:transition-all">Bosh sahifa</a>
+                    <a href="#kasalliklar" class="text-slate-600 hover:text-primary-600 font-medium transition-colors relative after:content-[''] after:absolute after:w-0 after:h-0.5 after:bg-primary-600 after:left-0 after:-bottom-1 hover:after:w-full after:transition-all">Kasalliklar va Xonalar</a>
+                    <a href="#afzalliklar" class="text-slate-600 hover:text-primary-600 font-medium transition-colors relative after:content-[''] after:absolute after:w-0 after:h-0.5 after:bg-primary-600 after:left-0 after:-bottom-1 hover:after:w-full after:transition-all">Afzalliklar</a>
+                    <a href="#royxatdan-otish" class="bg-primary-600 hover:bg-primary-700 text-white px-5 py-2.5 rounded-xl font-semibold shadow-md shadow-primary-500/20 hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-calendar-check"></i> Qabulga yozilish
+                    </a>
+                </nav>
+
+                <!-- Mobil Menyu Tugmasi -->
+                <button id="mobile-menu-btn" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none transition-colors" aria-label="Menyuni ochish">
+                    <i class="fa-solid fa-bars text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobil Menyu Konteyneri -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#bosh-sahifa" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-primary-50 hover:text-primary-700 font-medium transition-colors">Bosh sahifa</a>
+            <a href="#kasalliklar" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-primary-50 hover:text-primary-700 font-medium transition-colors">Kasalliklar va Xonalar</a>
+            <a href="#afzalliklar" class="block px-4 py-3 rounded-xl text-slate-700 hover:bg-primary-50 hover:text-primary-700 font-medium transition-colors">Afzalliklar</a>
+            <a href="#royxatdan-otish" class="block px-4 py-3 rounded-xl bg-primary-600 text-white text-center font-semibold shadow-md">Qabulga yozilish</a>
+        </div>
+    </header>
+
+    <!-- Bosh Sahifa (Hero Section) -->
+    <section id="bosh-sahifa" class="pt-28 pb-16 md:pt-36 md:pb-24 bg-gradient-to-br from-primary-50 via-white to-sky-50 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Chap matn -->
+                <div class="space-y-6 animate-fade-in">
+                    <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-200 text-red-600 text-sm font-semibold">
+                        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping"></span>
+                        24/7 Tez Tibbiy Yordam va Qabul
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 leading-tight">
+                        Sizning sog'lig'ingiz — <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-medical-blue">bizning oliy maqsadimiz</span>
+                    </h1>
+                    <p class="text-lg text-slate-600 leading-relaxed max-w-xl">
+                        O'z kasalligingiz yoki bezovta qilayotgan alomatlarni menyudan tanlang. Tizimimiz sizga mos mutaxassis va maxsus jihozlangan xonani avtomatik tarzda belgilab beradi.
+                    </p>
+                    <div class="flex flex-wrap gap-4 pt-2">
+                        <a href="#kasalliklar" class="bg-primary-600 hover:bg-primary-700 text-white px-7 py-3.5 rounded-xl font-semibold shadow-lg shadow-primary-500/30 hover:shadow-xl hover:-translate-y-1 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-stethoscope"></i> Kasallikni tanlash
+                        </a>
+                        <a href="#royxatdan-otish" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-7 py-3.5 rounded-xl font-semibold shadow-sm hover:shadow-md hover:-translate-y-1 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-file-signature text-primary-600"></i> Tezkor ro'yxatdan o'tish
+                        </a>
+                    </div>
+                </div>
+
+                <!-- O'ng vizual karta -->
+                <div class="relative lg:ml-auto w-full max-w-lg animate-float">
+                    <div class="absolute -inset-4 bg-gradient-to-r from-primary-400 to-sky-400 rounded-3xl blur-2xl opacity-20"></div>
+                    <div class="relative bg-white p-6 sm:p-8 rounded-3xl shadow-xl border border-slate-100">
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-12 h-12 rounded-2xl bg-primary-100 text-primary-600 flex items-center justify-center text-2xl">
+                                    <i class="fa-solid fa-hospital-user"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Aqlli Xona Taqsimoti</h3>
+                                    <p class="text-xs text-slate-500">Avtomatik yo'naltirish tizimi</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 bg-emerald-100 text-emerald-700 text-xs font-bold rounded-full">Faol</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                                <i class="fa-solid fa-user-doctor text-primary-600 text-xl w-8 text-center"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Oliy toifali shifokorlar</p>
+                                    <p class="text-xs text-slate-500">Har bir bo'limda tajribali mutaxassislar</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                                <i class="fa-solid fa-bed-pulse text-medical-blue text-xl w-8 text-center"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Qulay va shinam xonalar</p>
+                                    <p class="text-xs text-slate-500">Zamonaviy tibbiy uskunalar bilan jihozlangan</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
+                                <i class="fa-solid fa-paper-plane text-sky-500 text-xl w-8 text-center"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-slate-800">Tezkor Telegram tasdiqlash</p>
+                                    <p class="text-xs text-slate-500">Arizangiz bir zumda qabul bo'limiga boradi</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kasalliklar va Xonalar Menyusi -->
+    <section id="kasalliklar" class="py-16 md:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-primary-600 font-bold tracking-wider uppercase text-sm">Bo'limlar va Xonalar</span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">O'z kasalligingizni tanlang</h2>
+                <p class="text-slate-600 mt-3">
+                    Quyidagi menyudan o'zingizni bezovta qilayotgan kasallik turini bosing. Sizga mos xona va xizmat avtomatik tanlanadi.
+                </p>
+            </div>
+
+            <!-- Qidiruv va Filtr -->
+            <div class="max-w-md mx-auto mb-10">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="disease-search" placeholder="Kasallik yoki bo'lim nomini yozing (masalan: Yurak, Tish)..." 
+                        class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all text-sm shadow-sm">
+                </div>
+            </div>
+
+            <!-- Kasalliklar Kartochkalari Grid -->
+            <div id="diseases-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Kartochkalar JavaScript orqali yuklanadi -->
+            </div>
+
+            <!-- Tanlangan Xona Haqida Ma'lumot Banneri -->
+            <div id="selected-room-banner" class="hidden mt-10 p-6 rounded-2xl bg-gradient-to-r from-primary-600 to-medical-blue text-white shadow-xl transition-all duration-300">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl shrink-0">
+                            <i id="banner-icon" class="fa-solid fa-door-open"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs uppercase tracking-wider bg-white/20 px-2.5 py-1 rounded-full font-semibold">Sizga ajratilgan xona</span>
+                            <h3 id="banner-room-title" class="text-xl sm:text-2xl font-bold mt-1">101-xona: Kardiologiya</h3>
+                            <p id="banner-doctor" class="text-primary-100 text-sm mt-0.5">Shifokor: Dr. Alimov Sardor | Narxi: 250,000 so'm</p>
+                        </div>
+                    </div>
+                    <a href="#royxatdan-otish" class="bg-white text-primary-700 hover:bg-primary-50 px-6 py-3 rounded-xl font-bold shadow-md transition-all hover:scale-105 shrink-0">
+                        Shu xonaga yozilish <i class="fa-solid fa-arrow-down ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Afzalliklar -->
+    <section id="afzalliklar" class="py-16 bg-slate-50 border-y border-slate-200/60">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Navbatsiz Qabul</h3>
+                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">Oldindan onlayn ro'yxatdan o'tish orqali vaqtingizni tejang va to'g'ridan-to'g'ri o'z xonangizga kiring.</p>
+                </div>
+                <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-sky-100 text-medical-blue flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-microscope"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Zamonaviy Diagnostika</h3>
+                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">Eng so'nggi rusumdagi Yevropa va Koreya tibbiy uskunalari yordamida aniq tashxis qo'yiladi.</p>
+                </div>
+                <div class="bg-white p-7 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-shadow">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-shield-heart"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">Kafolatlangan Sifat</h3>
+                    <p class="text-slate-600 text-sm mt-2 leading-relaxed">Barcha muolajalar xalqaro tibbiy standartlar asosida va maxfiylikni saqlagan holda o'tkaziladi.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ro'yxatdan O'tish va Buyurtma Formasi -->
+    <section id="royxatdan-otish" class="py-16 md:py-24 bg-white">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-slate-50 rounded-3xl p-6 sm:p-10 md:p-12 border border-slate-200/80 shadow-xl">
+                <div class="text-center mb-8">
+                    <span class="text-primary-600 font-bold uppercase tracking-wider text-xs">Onlayn Qabul</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Bemor Ma'lumotlarini To'ldiring</h2>
+                    <p class="text-slate-600 text-sm mt-2">Ma'lumotlaringiz to'g'ridan-to'g'ri shifoxona qabulxonasiga yuboriladi.</p>
+                </div>
+
+                <form id="booking-form" class="space-y-6">
+                    <!-- Ism va Familiya (Alohida) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="first-name" class="block text-sm font-semibold text-slate-700 mb-2">
+                                Ism <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="first-name" required placeholder="Ismingizni kiriting"
+                                    class="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="last-name" class="block text-sm font-semibold text-slate-700 mb-2">
+                                Familiya <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user-tag absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <input type="text" id="last-name" required placeholder="Familiyangizni kiriting"
+                                    class="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Telefon raqam (+998) va Manzil (Shaharlar) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label for="phone" class="block text-sm font-semibold text-slate-700 mb-2">
+                                Telefon raqam <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative flex">
+                                <span class="inline-flex items-center px-3.5 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-700 font-semibold text-sm">
+                                    +998
+                                </span>
+                                <input type="tel" id="phone" required maxlength="12" placeholder="90 123 45 67"
+                                    class="w-full px-4 py-3 rounded-r-xl bg-white border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all">
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-1">Namuna: 90 123 45 67 (9 ta raqam)</p>
+                        </div>
+
+                        <div>
+                            <label for="city" class="block text-sm font-semibold text-slate-700 mb-2">
+                                Manzil (Shahar / Viloyat) <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                                <select id="city" required
+                                    class="w-full pl-11 pr-4 py-3 rounded-xl bg-white border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all appearance-none cursor-pointer">
+                                    <option value="" disabled selected>Shaharni tanlang...</option>
+                                    <option value="Toshkent shahri">Toshkent shahri</option>
+                                    <option value="Toshkent viloyati">Toshkent viloyati</option>
+                                    <option value="Samarqand">Samarqand</option>
+                                    <option value="Buxoro">Buxoro</option>
+                                    <option value="Andijon">Andijon</option>
+                                    <option value="Farg'ona">Farg'ona</option>
+                                    <option value="Namangan">Namangan</option>
+                                    <option value="Qarshi (Qashqadaryo)">Qarshi (Qashqadaryo)</option>
+                                    <option value="Termiz (Surxondaryo)">Termiz (Surxondaryo)</option>
+                                    <option value="Urganch (Xorazm)">Urganch (Xorazm)</option>
+                                    <option value="Jizzax">Jizzax</option>
+                                    <option value="Guliston (Sirdaryo)">Guliston (Sirdaryo)</option>
+                                    <option value="Navoiy">Navoiy</option>
+                                    <option value="Nukus (Qoraqalpog'iston)">Nukus (Qoraqalpog'iston)</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tanlangan Xizmat / Xona (Xarid qilingan narsa) -->
+                    <div>
+                        <label for="selected-service" class="block text-sm font-semibold text-slate-700 mb-2">
+                            Tanlangan xizmat va Xona (Xarid) <span class="text-red-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <i class="fa-solid fa-notes-medical absolute left-4 top-1/2 -translate-y-1/2 text-primary-600"></i>
+                            <select id="selected-service" required
+                                class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-white border border-slate-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/15 outline-none transition-all font-medium text-slate-800 appearance-none cursor-pointer">
+                                <option value="" disabled selected>Kasallik turini yoki xizmatni tanlang...</option>
+                                <!-- Variantlar JS orqali to'ldiriladi -->
+                            </select>
+                            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none text-xs"></i>
+                        </div>
+                    </div>
+
+                    <!-- Yuborish tugmasi -->
+                    <button type="submit" id="submit-btn"
+                        class="w-full bg-gradient-to-r from-primary-600 to-medical-blue hover:from-primary-700 hover:to-sky-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-primary-500/25 hover:shadow-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-3 text-base">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Tasdiqlash va Xonaga Yozilish</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-heart-pulse text-primary-400 text-xl"></i>
+                <span class="font-bold text-white text-lg">SHIFO MED</span>
+            </div>
+            <p class="text-sm text-slate-400 text-center">© 2026 Shifo Med Klinikasi. Barcha huquqlar himoyalangan.</p>
+            <div class="flex gap-4">
+                <a href="#" class="hover:text-primary-400 transition-colors"><i class="fa-brands fa-telegram text-xl"></i></a>
+                <a href="#" class="hover:text-primary-400 transition-colors"><i class="fa-brands fa-instagram text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Xabar / Tasdiqlash Modali (alert() o'rniga) -->
+    <div id="status-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center shadow-2xl transform transition-all scale-95 opacity-0" id="modal-box">
+            <div id="modal-icon-container" class="w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 bg-emerald-100 text-emerald-600">
+                <i id="modal-icon" class="fa-solid fa-check"></i>
+            </div>
+            <h3 id="modal-title" class="text-2xl font-bold text-slate-900">Muvaffaqiyatli!</h3>
+            <p id="modal-message" class="text-slate-600 mt-2 text-sm leading-relaxed"></p>
+            <button id="close-modal-btn" class="mt-6 w-full bg-primary-600 hover:bg-primary-700 text-white font-semibold py-3 rounded-xl transition-colors">
+                Tushunarli
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript Mantiqiy Qismi -->
+    <script>
+        // Telegram Bot Ma'lumotlari
+        const TELEGRAM_BOT_TOKEN = "9108204651:AAGLtqc8MdNhDadOXMeDT6Juqpa5lueqZrg";
+        const TELEGRAM_CHAT_ID = "-1005718970935";
+
+        // Kasalliklar va ularga mos xonalar ro'yxati
+        const diseasesData = [
+            {
+                id: "kardiologiya",
+                disease: "Yurak-qon tomir kasalliklari",
+                symptoms: "Yurak sanchishi, qon bosimi oshishi",
+                room: "101-xona: Kardiologiya bo'limi",
+                doctor: "Dr. Alimov Sardor",
+                price: "250,000 so'm",
+                icon: "fa-heart-pulse",
+                color: "text-rose-600 bg-rose-100"
+            },
+            {
+                id: "stomatologiya",
+                disease: "Tish og'rig'i va milk kasalliklari",
+                symptoms: "Tish og'rig'i, karies, milk qonashi",
+                room: "104-xona: Stomatologiya bo'limi",
+                doctor: "Dr. Karimova Dilnoza",
+                price: "180,000 so'm",
+                icon: "fa-tooth",
+                color: "text-sky-600 bg-sky-100"
+            },
+            {
+                id: "oftalmologiya",
+                disease: "Ko'z kasalliklari",
+                symptoms: "Ko'rish xiralashishi, ko'z qizarishi",
+                room: "202-xona: Oftalmologiya bo'limi",
+                doctor: "Dr. Rustamov Jasur",
+                price: "200,000 so'm",
+                icon: "fa-eye",
+                color: "text-indigo-600 bg-indigo-100"
+            },
+            {
+                id: "nevrologiya",
+                disease: "Asab tizimi va bosh og'rig'i",
+                symptoms: "Migren, uyqusizlik, bosh aylanishi",
+                room: "205-xona: Nevrologiya bo'limi",
+                doctor: "Dr. Tursunova Malika",
+                price: "220,000 so'm",
+                icon: "fa-brain",
+                color: "text-purple-600 bg-purple-100"
+            },
+            {
+                id: "terapiya",
+                disease: "Shamollash va umumiy terapiya",
+                symptoms: "Isitma, yo'tal, holsizlik",
+                room: "108-xona: Terapiya bo'limi",
+                doctor: "Dr. Qodirov Aziz",
+                price: "150,000 so'm",
+                icon: "fa-lungs",
+                color: "text-teal-600 bg-teal-100"
+            },
+            {
+                id: "jarrohlik",
+                disease: "Jarrohlik va jarohatlar",
+                symptoms: "O'tkir og'riq, kesilish, sinish",
+                room: "301-xona: Jarrohlik bo'limi",
+                doctor: "Dr. Ismoilov Bobur",
+                price: "350,000 so'm",
+                icon: "fa-user-doctor",
+                color: "text-red-600 bg-red-100"
+            },
+            {
+                id: "pediatriya",
+                disease: "Bolalar kasalliklari",
+                symptoms: "Yosh bolalar shamollashi va tekshiruvi",
+                room: "110-xona: Pediatriya bo'limi",
+                doctor: "Dr. Saidova Nodira",
+                price: "160,000 so'm",
+                icon: "fa-baby",
+                color: "text-amber-600 bg-amber-100"
+            },
+            {
+                id: "lor",
+                disease: "Quloq, tomoq va burun (LOR)",
+                symptoms: "Tomoq og'rig'i, burun bitishi, quloq shang'illashi",
+                room: "209-xona: LOR bo'limi",
+                doctor: "Dr. Xasanov Otabek",
+                price: "190,000 so'm",
+                icon: "fa-ear-listen",
+                color: "text-emerald-600 bg-emerald-100"
+            }
+        ];
+
+        // DOM elementlari
+        const diseasesGrid = document.getElementById('diseases-grid');
+        const diseaseSearch = document.getElementById('disease-search');
+        const selectedServiceSelect = document.getElementById('selected-service');
+        const selectedRoomBanner = document.getElementById('selected-room-banner');
+        const bannerRoomTitle = document.getElementById('banner-room-title');
+        const bannerDoctor = document.getElementById('banner-doctor');
+        const bannerIcon = document.getElementById('banner-icon');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const phoneInput = document.getElementById('phone');
+        const bookingForm = document.getElementById('booking-form');
+        const submitBtn = document.getElementById('submit-btn');
+
+        // Modal elementlari
+        const statusModal = document.getElementById('status-modal');
+        const modalBox = document.getElementById('modal-box');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+        const modalIconContainer = document.getElementById('modal-icon-container');
+        const modalIcon = document.getElementById('modal-icon');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+
+        // Mobil menyuni ochish/yopish
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Mobil menyu havolasi bosilganda menyuni yopish
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Kasallik kartochkalarini chizish
+        function renderDiseases(filterText = "") {
+            diseasesGrid.innerHTML = "";
+            const filtered = diseasesData.filter(item => 
+                item.disease.toLowerCase().includes(filterText.toLowerCase()) ||
+                item.symptoms.toLowerCase().includes(filterText.toLowerCase()) ||
+                item.room.toLowerCase().includes(filterText.toLowerCase())
+            );
+
+            if (filtered.length === 0) {
+                diseasesGrid.innerHTML = `<div class="col-span-full text-center py-8 text-slate-500">Kechirasiz, bunday kasallik topilmadi.</div>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = `disease-card cursor-pointer bg-white border border-slate-200 rounded-2xl p-6 flex flex-col justify-between`;
+                card.dataset.id = item.id;
+                card.innerHTML = `
+                    <div>
+                        <div class="w-12 h-12 rounded-xl ${item.color} flex items-center justify-center text-xl mb-4">
+                            <i class="fa-solid ${item.icon}"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-lg leading-snug">${item.disease}</h3>
+                        <p class="text-xs text-slate-500 mt-1.5">${item.symptoms}</p>
+                    </div>
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between text-xs font-semibold text-primary-700 bg-primary-50 px-3 py-2 rounded-lg">
+                            <span>${item.room.split(':')[0]}</span>
+                            <span>${item.price}</span>
+                        </div>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => selectDisease(item, card));
+                diseasesGrid.appendChild(card);
+            });
+        }
+
+        // Select menyusini to'ldirish
+        function populateServiceSelect() {
+            diseasesData.forEach(item => {
+                const option = document.createElement('option');
+                option.value = `${item.disease} | ${item.room} (${item.price})`;
+                option.textContent = `${item.disease} — ${item.room} (${item.price})`;
+                selectedServiceSelect.appendChild(option);
+            });
+        }
+
+        // Kasallik tanlanganda bajariladigan amal
+        function selectDisease(item, clickedCard) {
+            // Barcha kartalardan 'selected' klassini olib tashlash
+            document.querySelectorAll('.disease-card').forEach(c => c.classList.remove('selected'));
+            if (clickedCard) clickedCard.classList.add('selected');
+
+            // Bannerni yangilash va ko'rsatish
+            bannerRoomTitle.textContent = item.room;
+            bannerDoctor.textContent = `Shifokor: ${item.doctor} | Xizmat narxi: ${item.price}`;
+            bannerIcon.className = `fa-solid ${item.icon}`;
+            selectedRoomBanner.classList.remove('hidden');
+
+            // Formadagi selectni avtomatik tanlash
+            selectedServiceSelect.value = `${item.disease} | ${item.room} (${item.price})`;
+        }
+
+        // Qidiruv inputi hodisasi
+        diseaseSearch.addEventListener('input', (e) => {
+            renderDiseases(e.target.value);
+        });
+
+        // Telefon raqamini formatlash (+998 dan keyingi 9 ta raqam: XX XXX XX XX)
+        phoneInput.addEventListener('input', (e) => {
+            let digits = e.target.value.replace(/\D/g, '').substring(0, 9);
+            let formatted = '';
+            if (digits.length > 0) formatted += digits.substring(0, 2);
+            if (digits.length > 2) formatted += ' ' + digits.substring(2, 5);
+            if (digits.length > 5) formatted += ' ' + digits.substring(5, 7);
+            if (digits.length > 7) formatted += ' ' + digits.substring(7, 9);
+            e.target.value = formatted;
+        });
+
+        // Modalni ko'rsatish funksiyasi
+        function showModal(title, message, isSuccess = true) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            if (isSuccess) {
+                modalIconContainer.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 bg-emerald-100 text-emerald-600";
+                modalIcon.className = "fa-solid fa-check";
+            } else {
+                modalIconContainer.className = "w-16 h-16 rounded-full mx-auto flex items-center justify-center text-3xl mb-4 bg-red-100 text-red-600";
+                modalIcon.className = "fa-solid fa-triangle-exclamation";
+            }
+            statusModal.classList.remove('hidden');
+            statusModal.classList.add('flex');
+            setTimeout(() => {
+                modalBox.classList.remove('scale-95', 'opacity-0');
+                modalBox.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        // Modalni yopish
+        closeModalBtn.addEventListener('click', () => {
+            modalBox.classList.remove('scale-100', 'opacity-100');
+            modalBox.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                statusModal.classList.add('hidden');
+                statusModal.classList.remove('flex');
+            }, 200);
+        });
+
+        // Formani yuborish (Telegram Botga)
+        bookingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const firstName = document.getElementById('first-name').value.trim();
+            const lastName = document.getElementById('last-name').value.trim();
+            const phoneDigits = phoneInput.value.replace(/\D/g, '');
+            const city = document.getElementById('city').value;
+            const service = selectedServiceSelect.value;
+
+            // Telefon raqamini tekshirish
+            if (phoneDigits.length !== 9) {
+                showModal("Xatolik!", "Iltimos, telefon raqamingizni to'liq 9 ta raqam shaklida kiriting (Masalan: 90 123 45 67).", false);
+                return;
+            }
+
+            const fullPhone = `+998 ${phoneInput.value}`;
+            const messageText = `🏥 *YANGI BEMOR RO'YXATDAN O'TDI*\n\n` +
+                                `👤 *Ism:* ${firstName}\n` +
+                                `👥 *Familiya:* ${lastName}\n` +
+                                `📞 *Telefon:* ${fullPhone}\n` +
+                                `📍 *Manzil:* ${city}\n` +
+                                `🩺 *Xizmat va Xona:* ${service}\n\n` +
+                                `⏰ *Vaqt:* ${new Date().toLocaleString('uz-UZ')}`;
+
+            // Tugmani yuklanish holatiga o'tkazish
+            const originalBtnContent = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Yuborilmoqda...`;
+
+            try {
+                const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: messageText,
+                        parse_mode: 'Markdown'
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.ok) {
+                    showModal(
+                        "Qabulga yozildingiz!",
+                        `Hurmatli ${firstName} ${lastName}, sizning ma'lumotlaringiz muvaffaqiyatli qabul qilindi. Siz tanlagan xona: ${service.split('|')[1] || service}. Tez orada operatorimiz bog'lanadi.`,
+                        true
+                    );
+                    bookingForm.reset();
+                    document.querySelectorAll('.disease-card').forEach(c => c.classList.remove('selected'));
+                    selectedRoomBanner.classList.add('hidden');
+                } else {
+                    throw new Error(result.description || "Telegramga yuborishda xatolik yuz berdi.");
+                }
+            } catch (error) {
+                console.error("Xatolik:", error);
+                showModal(
+                    "Yuborishda xatolik",
+                    "Ma'lumotlarni yuborishda texnik muammo yuz berdi. Iltimos, internet aloqangizni tekshiring va qayta urinib ko'ring.",
+                    false
+                );
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnContent;
+            }
+        });
+
+        // Sahifa yuklanganda ishga tushirish
+        window.addEventListener('DOMContentLoaded', () => {
+            renderDiseases();
+            populateServiceSelect();
+        });
+    </script>
+</body>
+</html>
